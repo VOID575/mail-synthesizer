@@ -1,0 +1,180 @@
+[
+  {
+    "updatedAt": "2025-11-28T16:49:11.000Z",
+    "createdAt": "2025-11-23T18:24:36.206Z",
+    "id": "rsUDxRYICfJzTVZG",
+    "name": "email-synthesiser",
+    "description": null,
+    "active": false,
+    "isArchived": false,
+    "nodes": [
+      {
+        "parameters": {
+          "content": "## Start by saying 'hi'\n![Button](/static/openChat.png)",
+          "height": 149,
+          "width": 150
+        },
+        "id": "5592c045-6718-4c4e-9961-ce67a251b6df",
+        "name": "Sticky Note",
+        "type": "n8n-nodes-base.stickyNote",
+        "typeVersion": 1,
+        "position": [
+          -480,
+          16
+        ]
+      },
+      {
+        "parameters": {
+          "options": {}
+        },
+        "id": "41174c8a-6ac8-42bd-900e-ca15196600c5",
+        "name": "Agent",
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 1.7,
+        "position": [
+          592,
+          32
+        ]
+      },
+      {
+        "parameters": {
+          "modelName": "models/gemini-flash-latest",
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+        "typeVersion": 1,
+        "position": [
+          592,
+          240
+        ],
+        "id": "6927a727-a137-4723-9d56-f52f88bff569",
+        "name": "Google Gemini Chat Model",
+        "credentials": {
+          "googlePalmApi": {
+            "id": "SoJTNldLRKXUjbLS",
+            "name": "Google Gemini(PaLM) Api account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nfor (const item of $input.all()) {\n  item.json.myNewField = 1;\n}\n\nreturn $input.all();"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          944,
+          32
+        ],
+        "id": "266e4eff-700e-4faa-8d99-e6376bc6d3ff",
+        "name": "Code in JavaScript"
+      },
+      {
+        "parameters": {
+          "pollTimes": {
+            "item": [
+              {
+                "mode": "everyHour"
+              }
+            ]
+          },
+          "filters": {}
+        },
+        "type": "n8n-nodes-base.gmailTrigger",
+        "typeVersion": 1.3,
+        "position": [
+          -112,
+          144
+        ],
+        "id": "04d82a1a-6309-41bf-9cdf-7256fc8de061",
+        "name": "Gmail Trigger",
+        "credentials": {
+          "gmailOAuth2": {
+            "id": "vYUOTFdapSPMX6kS",
+            "name": "Gmail account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+        "typeVersion": 1.4,
+        "position": [
+          304,
+          32
+        ],
+        "id": "02ed143a-c1c7-4d29-b5eb-97812e5d3b85",
+        "name": "When chat message received",
+        "webhookId": "ba82d095-5def-4eab-bc60-0f92f3aa51cf"
+      }
+    ],
+    "connections": {
+      "Google Gemini Chat Model": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "Agent",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Agent": {
+        "main": [
+          [
+            {
+              "node": "Code in JavaScript",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "When chat message received": {
+        "main": [
+          [
+            {
+              "node": "Agent",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1"
+    },
+    "staticData": null,
+    "meta": {
+      "templateId": "self-building-ai-agent",
+      "templateCredsSetupCompleted": true
+    },
+    "pinData": {},
+    "versionId": "f1a92bed-2e00-4676-aa7a-b8cb05897cc2",
+    "versionCounter": 3,
+    "triggerCount": 0,
+    "tags": [],
+    "shared": [
+      {
+        "updatedAt": "2025-11-23T18:24:36.211Z",
+        "createdAt": "2025-11-23T18:24:36.211Z",
+        "role": "workflow:owner",
+        "workflowId": "rsUDxRYICfJzTVZG",
+        "projectId": "jgvMpUV3HAsslBPP",
+        "project": {
+          "updatedAt": "2025-11-23T18:07:46.580Z",
+          "createdAt": "2025-11-23T18:06:55.557Z",
+          "id": "jgvMpUV3HAsslBPP",
+          "name": "valentin Loriou <pasdepublicites886@gmail.com>",
+          "type": "personal",
+          "icon": null,
+          "description": null
+        }
+      }
+    ]
+  }
+]
