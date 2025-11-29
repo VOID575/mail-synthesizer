@@ -10,8 +10,7 @@ export const mockEmails: Email[] = [
     content: "Bonjour,\n\nVeuillez trouver ci-joint le rapport du quatrième trimestre pour validation avant notre réunion de lundi prochain.\n\nMerci de me faire un retour d'ici vendredi.\n\nCordialement,\nMarie",
     timestamp: new Date("2025-11-28T09:15:00"),
     isRead: false,
-    isImportant: true,
-    category: "work"
+    isImportant: true
   },
   {
     id: "2",
@@ -22,8 +21,7 @@ export const mockEmails: Email[] = [
     content: "Bonjour à tous,\n\nLa réunion prévue mardi à 14h est reportée à 16h en raison d'un conflit d'agenda.\n\nMerci de confirmer votre présence.\n\nPierre",
     timestamp: new Date("2025-11-28T10:30:00"),
     isRead: false,
-    isImportant: true,
-    category: "work"
+    isImportant: true
   },
   {
     id: "3",
@@ -34,8 +32,7 @@ export const mockEmails: Email[] = [
     content: "Cher abonné,\n\nDécouvrez les dernières innovations en intelligence artificielle ce mois-ci : nouveaux modèles de langage, avancées en vision par ordinateur, et plus encore.\n\nBonne lecture !",
     timestamp: new Date("2025-11-28T08:00:00"),
     isRead: true,
-    isImportant: false,
-    category: "newsletter"
+    isImportant: false
   },
   {
     id: "4",
@@ -46,8 +43,7 @@ export const mockEmails: Email[] = [
     content: "Bonjour,\n\nJ'aurais besoin de clarifications sur les allocations budgétaires pour 2026, notamment concernant le département R&D.\n\nPouvons-nous en discuter rapidement ?\n\nMerci,\nSophie",
     timestamp: new Date("2025-11-28T11:45:00"),
     isRead: false,
-    isImportant: true,
-    category: "work"
+    isImportant: true
   },
   {
     id: "5",
@@ -58,8 +54,7 @@ export const mockEmails: Email[] = [
     content: "Salut !\n\nOn organise un dîner samedi soir chez nous, tu es des nôtres ? Vers 20h.\n\nFais-moi savoir si tu peux venir !\n\nÀ bientôt,\nThomas",
     timestamp: new Date("2025-11-28T12:20:00"),
     isRead: false,
-    isImportant: false,
-    category: "personal"
+    isImportant: false
   },
   {
     id: "6",
@@ -70,8 +65,7 @@ export const mockEmails: Email[] = [
     content: "Une nouvelle pull request a été soumise sur votre repository project-management.\n\nVeuillez la réviser et approuver ou demander des modifications.",
     timestamp: new Date("2025-11-28T13:05:00"),
     isRead: true,
-    isImportant: false,
-    category: "notification"
+    isImportant: false
   },
   {
     id: "7",
@@ -82,8 +76,7 @@ export const mockEmails: Email[] = [
     content: "Bonjour,\n\nVoici les nouvelles maquettes pour l'interface utilisateur du projet.\n\nJ'attends vos retours pour finaliser le design avant le début du développement.\n\nMerci,\nJulie",
     timestamp: new Date("2025-11-28T14:30:00"),
     isRead: false,
-    isImportant: false,
-    category: "work"
+    isImportant: false
   },
   {
     id: "8",
@@ -94,8 +87,7 @@ export const mockEmails: Email[] = [
     content: "Bonjour,\n\nVotre entretien annuel est prévu pour le 5 décembre à 10h avec votre manager.\n\nMerci de préparer votre auto-évaluation.\n\nService RH",
     timestamp: new Date("2025-11-28T15:00:00"),
     isRead: true,
-    isImportant: false,
-    category: "work"
+    isImportant: false
   }
 ];
 

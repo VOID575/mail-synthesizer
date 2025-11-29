@@ -5,10 +5,14 @@ export interface Email {
   subject: string;
   preview: string;
   content: string;
-  timestamp: Date;
+  timestamp: string;
   isRead: boolean;
   isImportant: boolean;
-  category: 'work' | 'personal' | 'newsletter' | 'notification';
+}
+
+export interface DashboardResponse {
+    summary: JSON;
+    emails: Email[];
 }
 
 export interface AISummary {
