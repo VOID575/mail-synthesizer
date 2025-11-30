@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { mockEmails, mockAISummary } from "../utils/mockData";
 import { Email } from "../types/email";
 import { AISummaryCard } from "./AISummaryCard";
@@ -7,15 +7,33 @@ import { EmailFilters } from "./EmailFilters";
 import { ReplyDialog } from "./ReplyDialog";
 import { EmailDetailDialog } from "./EmailDetailDialog";
 import { Mail } from "lucide-react";
+import { n8nService }  from "../api/n8nService.ts"
 
 export function EmailDashboard() {
   const [emails, setEmails] = useState<Email[]>(mockEmails);
   const [searchQuery, setSearchQuery] = useState("");
   const [senderFilter, setSenderFilter] = useState("all");
-  const [categoryFilter, setCategoryFilter] = useState("all");
   const [selectedEmail, setSelectedEmail] = useState<Email | null>(null);
   const [isReplyDialogOpen, setIsReplyDialogOpen] = useState(false);
   const [isDetailDialogOpen, setIsDetailDialogOpen] = useState(false);
+  const [emailSummary, setEmailSummary] = useState<JSON | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+      // 1. On définit la fonction asynchrone
+      const fetchSummary = async () => {
+          try {
+              const result = await n8nService.triggerDailySummary();
+              setEmailSummary(result.summary);
+              setEmails(result.emails);
+              console.log(result);
+          } catch (err) {
+              setError("Impossible de charger le résumé.");
+          }
+      };
+      // 2. On l'appelle immédiatement
+      fetchSummary();
+  }, []);
 
   // Filtrage des e-mails
   const filteredEmails = useMemo(() => {
@@ -29,12 +47,9 @@ export function EmailDashboard() {
       const matchesSender =
         senderFilter === "all" || email.senderEmail === senderFilter;
 
-      const matchesCategory =
-        categoryFilter === "all" || email.category === categoryFilter;
-
-      return matchesSearch && matchesSender && matchesCategory;
+      return matchesSearch && matchesSender;
     });
-  }, [emails, searchQuery, senderFilter, categoryFilter]);
+  }, [emails, searchQuery, senderFilter]);
 
   // Liste unique des expéditeurs
   const uniqueSenders = useMemo(() => {
@@ -87,7 +102,7 @@ export function EmailDashboard() {
       </div>
 
       {/* Résumé IA */}
-      <AISummaryCard summary={mockAISummary} />
+      <AISummaryCard emailSummary={emailSummary} />
 
       {/* Filtres */}
       <EmailFilters
@@ -95,8 +110,6 @@ export function EmailDashboard() {
         onSearchChange={setSearchQuery}
         senderFilter={senderFilter}
         onSenderFilterChange={setSenderFilter}
-        categoryFilter={categoryFilter}
-        onCategoryFilterChange={setCategoryFilter}
         uniqueSenders={uniqueSenders}
       />
 

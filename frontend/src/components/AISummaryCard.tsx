@@ -1,13 +1,26 @@
-import { AISummary } from "../types/email";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 import { Badge } from "./ui/badge";
 import { Sparkles, Mail, AlertCircle, TrendingUp } from "lucide-react";
+import ReactMarkdown from 'react-markdown';
 
 interface AISummaryCardProps {
-  summary: AISummary;
+    emailSummary: JSON | null; // On utilise le bon nom 'summary' pour matcher le parent
+    error?: string; // (Optionnel si vous voulez passer l'erreur aussi)
 }
 
-export function AISummaryCard({ summary }: AISummaryCardProps) {
+export function AISummaryCard({ emailSummary,error }: AISummaryCardProps) {
+
+    if (!emailSummary) {
+
+        return (
+          <Card className="mb-6 h-64 flex items-center justify-center bg-blue-50/50 flex-row">
+            <div className="animate-spin text-blue-600">⏳</div>
+            <p>Analyse en cours...</p>
+          </Card>
+        );
+
+    }
+
   return (
     <Card className="mb-6 border-blue-200 bg-blue-50/50">
       <CardHeader>
@@ -28,7 +41,7 @@ export function AISummaryCard({ summary }: AISummaryCardProps) {
             </div>
             <div>
               <div className="text-gray-600">Total</div>
-              <div>{summary.totalEmails} e-mails</div>
+              <div>{emailSummary.totalEmails} e-mails</div>
             </div>
           </div>
           
@@ -38,7 +51,7 @@ export function AISummaryCard({ summary }: AISummaryCardProps) {
             </div>
             <div>
               <div className="text-gray-600">Non lus</div>
-              <div>{summary.unreadCount} messages</div>
+              <div>0 messages</div>
             </div>
           </div>
           
@@ -48,42 +61,38 @@ export function AISummaryCard({ summary }: AISummaryCardProps) {
             </div>
             <div>
               <div className="text-gray-600">Importants</div>
-              <div>{summary.importantCount} prioritaires</div>
+              <div>0 prioritaires</div>
             </div>
           </div>
         </div>
 
         {/* Résumé textuel */}
         <div className="bg-white p-4 rounded-lg">
-          <p className="text-gray-700">{summary.summary}</p>
-        </div>
+            <ReactMarkdown
+                components={{
+                    // Titre 1 (# Titre)
+                    h1: ({node, ...props}) => <h1 className="text-2xl font-bold text-blue-800 mb-4 mt-6" {...props} />,
 
-        {/* Sujets clés */}
-        <div>
-          <div className="mb-2 text-gray-700">Sujets clés :</div>
-          <div className="flex flex-wrap gap-2">
-            {summary.keyTopics.map((topic, index) => (
-              <Badge key={index} variant="outline">
-                {topic}
-              </Badge>
-            ))}
-          </div>
-        </div>
+                    // Titre 2 (## Titre)
+                    h2: ({node, ...props}) => <h2 className="text-xl font-semibold text-gray-800 mb-3 mt-5" {...props} />,
 
-        {/* Actions urgentes */}
-        {summary.urgentItems.length > 0 && (
-          <div className="bg-red-50 border border-red-200 p-4 rounded-lg">
-            <div className="flex items-center gap-2 mb-2">
-              <AlertCircle className="w-4 h-4 text-red-600" />
-              <div className="text-red-900">Actions urgentes :</div>
-            </div>
-            <ul className="space-y-1 text-red-800">
-              {summary.urgentItems.map((item, index) => (
-                <li key={index}>• {item}</li>
-              ))}
-            </ul>
-          </div>
-        )}
+                    // Titre 3 (### Titre)
+                    h3: ({node, ...props}) => <h3 className="text-lg font-medium text-gray-800 mb-2 mt-4" {...props} />,
+
+                    // Paragraphe standard
+                    p: ({node, ...props}) => <p className="mb-3 leading-relaxed text-gray-600" {...props} />,
+
+                    // Listes à puces (- element)
+                    ul: ({node, ...props}) => <ul className="list-disc pl-5 space-y-1 mb-4" {...props} />,
+                    li: ({node, ...props}) => <li className="text-gray-600" {...props} />,
+
+                    // Gras (**texte**)
+                    strong: ({node, ...props}) => <span className="font-bold text-gray-900" {...props} />,
+                }}
+            >
+            {emailSummary === null ? 'Traitement...' : emailSummary.synthesis}
+            </ReactMarkdown>
+        </div>
       </CardContent>
     </Card>
   );
