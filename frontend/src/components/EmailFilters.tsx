@@ -15,8 +15,6 @@ interface EmailFiltersProps {
   onSearchChange: (value: string) => void;
   senderFilter: string;
   onSenderFilterChange: (value: string) => void;
-  categoryFilter: string;
-  onCategoryFilterChange: (value: string) => void;
   uniqueSenders: { email: string; name: string }[];
 }
 
@@ -25,8 +23,6 @@ export function EmailFilters({
   onSearchChange,
   senderFilter,
   onSenderFilterChange,
-  categoryFilter,
-  onCategoryFilterChange,
   uniqueSenders,
 }: EmailFiltersProps) {
   return (
@@ -67,23 +63,6 @@ export function EmailFilters({
                     {sender.name}
                   </SelectItem>
                 ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          {/* Filtre par catégorie */}
-          <div className="space-y-2">
-            <Label htmlFor="category">Catégorie</Label>
-            <Select value={categoryFilter} onValueChange={onCategoryFilterChange}>
-              <SelectTrigger id="category">
-                <SelectValue placeholder="Toutes les catégories" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Toutes les catégories</SelectItem>
-                <SelectItem value="work">Travail</SelectItem>
-                <SelectItem value="personal">Personnel</SelectItem>
-                <SelectItem value="newsletter">Newsletter</SelectItem>
-                <SelectItem value="notification">Notification</SelectItem>
               </SelectContent>
             </Select>
           </div>

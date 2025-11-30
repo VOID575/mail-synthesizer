@@ -66,18 +66,6 @@ export function EmailDetailDialog({
 
   if (!email) return null;
 
-  const getCategoryBadge = (category: Email["category"]) => {
-    const badges = {
-      work: { label: "Travail", variant: "default" as const, color: "bg-blue-100 text-blue-800" },
-      personal: { label: "Personnel", variant: "secondary" as const, color: "bg-purple-100 text-purple-800" },
-      newsletter: { label: "Newsletter", variant: "outline" as const, color: "bg-green-100 text-green-800" },
-      notification: { label: "Notification", variant: "outline" as const, color: "bg-gray-100 text-gray-800" },
-    };
-    return badges[category];
-  };
-
-  const badge = getCategoryBadge(email.category);
-
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
@@ -120,9 +108,6 @@ export function EmailDetailDialog({
               </div>
               <div>
                 <div className="text-gray-600">Catégorie</div>
-                <Badge variant={badge.variant} className="mt-1">
-                  {badge.label}
-                </Badge>
               </div>
             </div>
 
@@ -132,14 +117,6 @@ export function EmailDetailDialog({
               </div>
               <div>
                 <div className="text-gray-600">Statut</div>
-                <div className="flex gap-2 mt-1">
-                  <Badge variant={email.isRead ? "secondary" : "default"}>
-                    {email.isRead ? "Lu" : "Non lu"}
-                  </Badge>
-                  {email.isImportant && (
-                    <Badge variant="destructive">Important</Badge>
-                  )}
-                </div>
               </div>
             </div>
           </div>
