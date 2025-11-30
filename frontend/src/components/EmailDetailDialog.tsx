@@ -68,9 +68,9 @@ export function EmailDetailDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="sm:max-w-5xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="text-2xl">{email.subject}</DialogTitle>
+          <DialogTitle className="text-2xl break-words">{email.subject}</DialogTitle>
         </DialogHeader>
 
         <div className="space-y-6">
@@ -139,7 +139,7 @@ export function EmailDetailDialog({
                   <span>Génération de la synthèse en cours...</span>
                 </div>
               ) : (
-                <p className="text-purple-800">{synthesis}</p>
+                <p className="text-purple-800 break-words">{synthesis ? synthesis.synthesis : error}</p>
               )}
             </CardContent>
           </Card>
@@ -148,8 +148,20 @@ export function EmailDetailDialog({
           <Card>
             <CardContent className="pt-4">
               <div className="mb-3 text-gray-700">Contenu du message :</div>
-              <div className="text-gray-900 whitespace-pre-wrap leading-relaxed">
+              <div className="text-gray-900 whitespace-pre-wrap leading-relaxed break-words">
+                  <ReactMarkdown
+                      components={{
+                          h1: ({node, ...props}) => <h1 className="text-2xl font-bold text-blue-800 mb-4 mt-6" {...props} />,
+                          h2: ({node, ...props}) => <h2 className="text-xl font-semibold text-gray-800 mb-3 mt-5" {...props} />,
+                          h3: ({node, ...props}) => <h3 className="text-lg font-medium text-gray-800 mb-2 mt-4" {...props} />,
+                          p: ({node, ...props}) => <p className="mb-3 leading-relaxed text-gray-600" {...props} />,
+                          ul: ({node, ...props}) => <ul className="list-disc pl-5 space-y-1 mb-4" {...props} />,
+                          li: ({node, ...props}) => <li className="text-gray-600" {...props} />,
+                          strong: ({node, ...props}) => <span className="font-bold text-gray-900" {...props} />,
+                      }}
+                  >
                 {email.content}
+                  </ReactMarkdown>
               </div>
             </CardContent>
           </Card>
