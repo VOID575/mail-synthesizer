@@ -10,7 +10,7 @@ import { Mail } from "lucide-react";
 import { n8nService }  from "../api/n8nService.ts"
 
 export function EmailDashboard() {
-  const [emails, setEmails] = useState<Email[]>(mockEmails);
+  const [emails, setEmails] = useState<Email[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [senderFilter, setSenderFilter] = useState("all");
   const [selectedEmail, setSelectedEmail] = useState<Email | null>(null);
@@ -20,7 +20,6 @@ export function EmailDashboard() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-      // 1. On définit la fonction asynchrone
       const fetchSummary = async () => {
           try {
               const result = await n8nService.triggerDailySummary();
@@ -28,10 +27,13 @@ export function EmailDashboard() {
               setEmails(result.emails);
               console.log(result);
           } catch (err) {
-              setError("Impossible de charger le résumé.");
+              if (err.message === "JSON.parse: unexpected end of data at line 1 column 1 of the JSON data") {
+                  setError("Vous n'avez pas encore reçu de mail aujourd'hui.");
+              } else {
+                  setError(`Impossible de charger le résumé. (${err.message})`);
+              }
           }
       };
-      // 2. On l'appelle immédiatement
       fetchSummary();
   }, []);
 
@@ -102,7 +104,7 @@ export function EmailDashboard() {
       </div>
 
       {/* Résumé IA */}
-      <AISummaryCard emailSummary={emailSummary} />
+      <AISummaryCard emailSummary={emailSummary} error={error}/>
 
       {/* Filtres */}
       <EmailFilters
