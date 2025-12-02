@@ -1,16 +1,17 @@
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
+import { DailyEmailSummary} from "../types/email.ts";
 import { Badge } from "./ui/badge";
 import { Sparkles, Mail, AlertCircle, TrendingUp } from "lucide-react";
 import ReactMarkdown from 'react-markdown';
 
 interface AISummaryCardProps {
-    emailSummary: JSON | null; // On utilise le bon nom 'summary' pour matcher le parent
+    emailSummary: DailyEmailSummary | null; // On utilise le bon nom 'summary' pour matcher le parent
     error?: string; // (Optionnel si vous voulez passer l'erreur aussi)
 }
 
-export function AISummaryCard({ emailSummary,error }: AISummaryCardProps) {
+export function AISummaryCard({ emailSummary ,error }: AISummaryCardProps) {
 
-    if (!emailSummary) {
+    if (!emailSummary && !error) {
 
         return (
           <Card className="mb-6 h-64 flex items-center justify-center bg-blue-50/50 flex-row">
@@ -19,6 +20,12 @@ export function AISummaryCard({ emailSummary,error }: AISummaryCardProps) {
           </Card>
         );
 
+    } else if (!emailSummary) {
+        return (
+            <Card className="mb-6 h-64 flex items-center justify-center bg-blue-50/50 flex-row">
+                <p>{error}</p>
+            </Card>
+        );
     }
 
   return (
@@ -70,23 +77,12 @@ export function AISummaryCard({ emailSummary,error }: AISummaryCardProps) {
         <div className="bg-white p-4 rounded-lg">
             <ReactMarkdown
                 components={{
-                    // Titre 1 (# Titre)
                     h1: ({node, ...props}) => <h1 className="text-2xl font-bold text-blue-800 mb-4 mt-6" {...props} />,
-
-                    // Titre 2 (## Titre)
                     h2: ({node, ...props}) => <h2 className="text-xl font-semibold text-gray-800 mb-3 mt-5" {...props} />,
-
-                    // Titre 3 (### Titre)
                     h3: ({node, ...props}) => <h3 className="text-lg font-medium text-gray-800 mb-2 mt-4" {...props} />,
-
-                    // Paragraphe standard
                     p: ({node, ...props}) => <p className="mb-3 leading-relaxed text-gray-600" {...props} />,
-
-                    // Listes à puces (- element)
                     ul: ({node, ...props}) => <ul className="list-disc pl-5 space-y-1 mb-4" {...props} />,
                     li: ({node, ...props}) => <li className="text-gray-600" {...props} />,
-
-                    // Gras (**texte**)
                     strong: ({node, ...props}) => <span className="font-bold text-gray-900" {...props} />,
                 }}
             >

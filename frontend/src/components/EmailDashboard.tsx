@@ -1,6 +1,12 @@
 import { useEffect, useState, useMemo } from "react";
 import { mockEmails, mockAISummary } from "../utils/mockData";
-import { Email } from "../types/email";
+import {
+    type DailyEmailSummary,
+    type DashboardResponse,
+    Email,
+    type SendEmailAcknowledge,
+    type SendEmailPayload
+} from "../types/email";
 import { AISummaryCard } from "./AISummaryCard";
 import { EmailTable } from "./EmailTable";
 import { EmailFilters } from "./EmailFilters";
@@ -8,30 +14,34 @@ import { ReplyDialog } from "./ReplyDialog";
 import { EmailDetailDialog } from "./EmailDetailDialog";
 import { Mail } from "lucide-react";
 import { n8nService }  from "../api/n8nService.ts"
+import { Toaster, toast } from 'sonner';
 
 export function EmailDashboard() {
-  const [emails, setEmails] = useState<Email[]>(mockEmails);
+  const [emails, setEmails] = useState<Email[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [senderFilter, setSenderFilter] = useState("all");
   const [selectedEmail, setSelectedEmail] = useState<Email | null>(null);
+  const [suggestedReply, setSuggestedReply] = useState("");
   const [isReplyDialogOpen, setIsReplyDialogOpen] = useState(false);
   const [isDetailDialogOpen, setIsDetailDialogOpen] = useState(false);
-  const [emailSummary, setEmailSummary] = useState<JSON | null>(null);
+  const [emailSummary, setEmailSummary] = useState<DailyEmailSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-      // 1. On définit la fonction asynchrone
       const fetchSummary = async () => {
           try {
-              const result = await n8nService.triggerDailySummary();
+              const result : DashboardResponse = await n8nService.triggerDailySummary();
               setEmailSummary(result.summary);
               setEmails(result.emails);
               console.log(result);
           } catch (err) {
-              setError("Impossible de charger le résumé.");
+              if (err.message === "JSON.parse: unexpected end of data at line 1 column 1 of the JSON data") {
+                  setError("Vous n'avez pas encore reçu de mail aujourd'hui.");
+              } else {
+                  setError(`Impossible de charger le résumé. (${err.message})`);
+              }
           }
       };
-      // 2. On l'appelle immédiatement
       fetchSummary();
   }, []);
 
@@ -73,7 +83,7 @@ export function EmailDashboard() {
     setIsReplyDialogOpen(true);
   };
 
-  const handleMarkAsRead = (emailId: string) => {
+  const handleMarkAsRead = (emailId?: string) => {
     setEmails((prev) =>
       prev.map((email) =>
         email.id === emailId ? { ...email, isRead: true } : email
@@ -81,11 +91,18 @@ export function EmailDashboard() {
     );
   };
 
-  const handleSendReply = (emailId: string, reply: string) => {
-    console.log(`Réponse envoyée pour l'e-mail ${emailId}:`, reply);
-    // Ici, on pourrait envoyer la réponse via une API
-    handleMarkAsRead(emailId);
+  const handleSendReply = async (emailToSend : SendEmailPayload ) => {
+
+    const acknowledge: SendEmailAcknowledge =  await n8nService.triggerSendEmail(emailToSend);
+    handleMarkAsRead(emailToSend.replyToMessageId);
     setIsReplyDialogOpen(false);
+
+      console.log(`Réponse envoyée pour l'e-mail ${emailToSend.replyToMessageId}:`, emailToSend.html);
+      if (acknowledge.labelIds.includes("SENT")) {
+          toast.success('Email envoyé avec succès !');
+      } else {
+          toast.error('Erreur lors de l\'envoi.');
+      }
   };
 
   return (
@@ -101,8 +118,23 @@ export function EmailDashboard() {
         </p>
       </div>
 
+      <Toaster
+          duration={5000}
+
+          toastOptions={{
+              classNames: {
+                  toast: 'bg-white p-6 gap-4 border-2',
+                  title: 'text-lg font-bold',
+                  description: 'text-base text-gray-500',
+                  actionButton: 'py-2 px-4',
+              },
+          }}
+          position="top-right"
+          richColors
+      />
+
       {/* Résumé IA */}
-      <AISummaryCard emailSummary={emailSummary} />
+      <AISummaryCard emailSummary={emailSummary} error={error}/>
 
       {/* Filtres */}
       <EmailFilters

@@ -22,15 +22,6 @@ interface EmailTableProps {
 }
 
 export function EmailTable({ emails, onReply, onMarkAsRead, onEmailClick }: EmailTableProps) {
-  const getCategoryBadge = (category: Email["category"]) => {
-    const badges = {
-      work: { label: "Travail", variant: "default" as const },
-      personal: { label: "Personnel", variant: "secondary" as const },
-      newsletter: { label: "Newsletter", variant: "outline" as const },
-      notification: { label: "Notification", variant: "outline" as const },
-    };
-    return badges[category];
-  };
 
   if (emails.length === 0) {
     return (
@@ -55,14 +46,11 @@ export function EmailTable({ emails, onReply, onMarkAsRead, onEmailClick }: Emai
                 <TableHead>Expéditeur</TableHead>
                 <TableHead>Sujet</TableHead>
                 <TableHead>Aperçu</TableHead>
-                <TableHead>Catégorie</TableHead>
                 <TableHead className="text-right">Heure</TableHead>
-                <TableHead className="text-center">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {emails.map((email) => {
-                const badge = getCategoryBadge(email.category);
                 return (
                   <TableRow
                     key={email.id}
@@ -88,15 +76,12 @@ export function EmailTable({ emails, onReply, onMarkAsRead, onEmailClick }: Emai
                       </div>
                     </TableCell>
                     <TableCell>
-                      <div className={!email.isRead ? "" : ""}>{email.subject}</div>
+                      <div className="max-w-xs truncate">{email.subject}</div>
                     </TableCell>
                     <TableCell>
                       <div className="text-gray-600 max-w-xs truncate">
-                        {email.preview}
+                        {email.content}
                       </div>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant={badge.variant}>{badge.label}</Badge>
                     </TableCell>
                     <TableCell className="text-right whitespace-nowrap">
                       {format(email.timestamp, "HH:mm", { locale: fr })}
@@ -138,7 +123,6 @@ export function EmailTable({ emails, onReply, onMarkAsRead, onEmailClick }: Emai
         {/* Vue mobile */}
         <div className="md:hidden divide-y">
           {emails.map((email) => {
-            const badge = getCategoryBadge(email.category);
             return (
               <div
                 key={email.id}
@@ -172,11 +156,10 @@ export function EmailTable({ emails, onReply, onMarkAsRead, onEmailClick }: Emai
                   Objet : {email.subject}
                 </div>
                 <div className="text-gray-600 mb-3 line-clamp-2">
-                  Aperçu : {email.preview}
+                  Aperçu : {email.content}
                 </div>
 
                 <div className="flex items-center justify-between">
-                  <Badge variant={badge.variant}>{badge.label}</Badge>
                   <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
                     {!email.isRead && (
                       <Button

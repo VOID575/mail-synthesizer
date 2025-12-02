@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Email } from "../types/email";
+import {Email, type SendEmailPayload} from "../types/email";
 import {
   Dialog,
   DialogContent,
@@ -13,161 +13,131 @@ import { Textarea } from "./ui/textarea";
 import { Label } from "./ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
 import { Card, CardContent } from "./ui/card";
-import { Sparkles, Send, Loader2 } from "lucide-react";
+import {Sparkles, Send, Loader2, Reply} from "lucide-react";
 import { Badge } from "./ui/badge";
+import { useEmailSynthesis } from '../hooks/useSingleEmailSynthesis';
+import { textToHtml } from "../utils/textToHtmlFormatter.ts";
 
 interface ReplyDialogProps {
   email: Email;
   isOpen: boolean;
   onClose: () => void;
-  onSend: (emailId: string, reply: string) => void;
+  onOpen: () => void;
+  onSend: (emailToSend : SendEmailPayload) => void;
 }
 
 export function ReplyDialog({ email, isOpen, onClose, onSend }: ReplyDialogProps) {
   const [manualReply, setManualReply] = useState("");
   const [aiReply, setAiReply] = useState("");
-  const [isGenerating, setIsGenerating] = useState(false);
-  const [aiGenerated, setAiGenerated] = useState(false);
+  const [isReplyGeneratedAssigned, setIsReplyGeneratedAssigned] = useState(false);
+  const { data, isLoading, error } = useEmailSynthesis(email);
 
-  const handleGenerateAI = async () => {
-    setIsGenerating(true);
-    
-    // Simulation d'un appel API à n8n pour générer une réponse IA
-    setTimeout(() => {
-      const responses = [
-        `Bonjour ${email.sender.split(" ")[0]},\n\nMerci pour votre message concernant "${email.subject}".\n\nJ'ai bien pris note de votre demande et je reviendrai vers vous très prochainement avec les informations nécessaires.\n\nCordialement`,
-        `Bonjour,\n\nMerci de m'avoir contacté. Je vais examiner votre demande et vous donnerai un retour d'ici la fin de la journée.\n\nBien cordialement`,
-        `Bonjour ${email.sender.split(" ")[0]},\n\nVotre message a bien été reçu. Je prends en compte votre demande et je vous recontacterai dans les plus brefs délais.\n\nMerci de votre patience.\n\nCordialement`,
-      ];
-      
-      const randomResponse = responses[Math.floor(Math.random() * responses.length)];
-      setAiReply(randomResponse);
-      setAiGenerated(true);
-      setIsGenerating(false);
-    }, 1500);
-  };
+  if(!isLoading && !aiReply) {
+      setIsReplyGeneratedAssigned(true);
+      setAiReply(data?.suggestedReply ?? "");
+  }
 
-  const handleSendReply = (reply: string) => {
-    onSend(email.id, reply);
+  const handleSendReply = (reply: string, email : Email) => {
+    const emailToSend: SendEmailPayload = {
+          to: email.senderEmail,
+          subject: email.subject,
+          html: textToHtml(reply),
+          replyToMessageId: email.id
+    };
+    console.log("Sending reply", emailToSend.html);
+    onSend(emailToSend);
     setManualReply("");
     setAiReply("");
-    setAiGenerated(false);
+    onClose()
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>Répondre à {email.sender}</DialogTitle>
-          <DialogDescription>
-            RE: {email.subject}
-          </DialogDescription>
-        </DialogHeader>
+      <Dialog open={isOpen} onOpenChange={onClose}>
+          <DialogContent className="sm:max-w-5xl w-full max-h-[90vh] overflow-y-auto">
 
-        {/* E-mail original */}
-        <Card className="bg-gray-50">
-          <CardContent className="pt-4">
-            <div className="mb-2 text-gray-600">Message original :</div>
-            <div className="text-gray-700 whitespace-pre-wrap">{email.content}</div>
-          </CardContent>
-        </Card>
+              <DialogHeader>
+                  <DialogTitle>Répondre à {email.sender}</DialogTitle>
+                  <DialogDescription>RE: {email.subject}</DialogDescription>
+              </DialogHeader>
 
-        {/* Onglets pour réponse manuelle ou IA */}
-        <Tabs defaultValue="manual" className="w-full">
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="manual">Réponse manuelle</TabsTrigger>
-            <TabsTrigger value="ai">
-              <Sparkles className="w-4 h-4 mr-2" />
-              Réponse IA
-            </TabsTrigger>
-          </TabsList>
+              {/* Onglets */}
+              <Tabs defaultValue="manual" className="w-full min-w-0">
+                  <TabsList className="grid w-full grid-cols-2">
+                      <TabsTrigger value="manual">Réponse manuelle</TabsTrigger>
+                      <TabsTrigger value="ai">
+                          <Sparkles className="w-4 h-4 mr-2 shrink-0" />
+                          Réponse IA
+                      </TabsTrigger>
+                  </TabsList>
 
-          <TabsContent value="manual" className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="manual-reply">Votre réponse</Label>
-              <Textarea
-                id="manual-reply"
-                placeholder="Rédigez votre réponse..."
-                value={manualReply}
-                onChange={(e) => setManualReply(e.target.value)}
-                rows={8}
-                className="resize-none"
-              />
-            </div>
-            <DialogFooter>
-              <Button variant="outline" onClick={onClose}>
-                Annuler
-              </Button>
-              <Button
-                onClick={() => handleSendReply(manualReply)}
-                disabled={!manualReply.trim()}
-              >
-                <Send className="w-4 h-4 mr-2" />
-                Envoyer
-              </Button>
-            </DialogFooter>
-          </TabsContent>
+                  {/* Contenu Onglet Manuel */}
+                  <TabsContent value="manual" className="space-y-4 w-full min-w-0">
+                      <div className="space-y-2">
+                          <Label htmlFor="manual-reply">Votre réponse</Label>
+                          <Textarea
+                              id="manual-reply"
+                              rows={15}
+                              className="resize-none w-full"
+                              onChange={event => setManualReply(event.target.value)}
+                          />
+                          <Button onClick={() => handleSendReply(manualReply,email)}>
+                          <Reply className="w-4 h-4 mr-2 cursor-pointer" />
+                              Envoyer
+                          </Button>
+                      </div>
+                      {/* ... Footer ... */}
+                  </TabsContent>
 
-          <TabsContent value="ai" className="space-y-4">
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <div className="mb-1">Génération automatique</div>
-                  <div className="text-gray-600">
-                    L'IA génère une réponse contextuelle basée sur le contenu de l'e-mail
-                  </div>
-                </div>
-                <Badge variant="secondary">Powered by n8n</Badge>
-              </div>
+                  {/* Contenu Onglet IA */}
+                  <TabsContent value="ai" className="space-y-4 w-full min-w-0">
+                      {isLoading ? (
+                          <Card className="border-purple-200 bg-purple-50/50 w-full">
+                              <CardContent className="pt-4">
+                                  <div className="flex items-center gap-2 mb-3 w-full">
+                                      <Sparkles className="w-5 h-5 text-purple-600 shrink-0" />
+                                      <div className="text-purple-900 font-medium">Réponse IA</div>
+                                      <Badge variant="secondary" className="ml-auto shrink-0">
+                                          Généré par n8n
+                                      </Badge>
+                                  </div>
+                                  <div className="flex items-center gap-2 text-purple-700">
+                                      <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+                                      <span>Génération de la réponse en cours...</span>
+                                  </div>
+                              </CardContent>
+                          </Card>
+                      ) : error ? (
+                          <div className="text-red-500">Erreur lors de la génération</div>
+                      ) : (
+                      <>
+                          <Textarea
+                              id="manual-reply"
+                              rows={15}
+                              className="resize-none w-full"
+                              defaultValue={data?.suggestedReply}
+                              onChange={event => setAiReply(event.target.value)}
+                          />
 
-              <Button
-                onClick={handleGenerateAI}
-                disabled={isGenerating}
-                variant="outline"
-                className="w-full"
-              >
-                {isGenerating ? (
-                  <>
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    Génération en cours...
-                  </>
-                ) : (
-                  <>
-                    <Sparkles className="w-4 h-4 mr-2" />
-                    Générer une réponse IA
-                  </>
-                )}
-              </Button>
+                          <Button onClick={() => handleSendReply(aiReply,email)}>
+                              <Reply className="w-4 h-4 mr-2 cursor-pointer" />
+                              Envoyer
+                          </Button>
+                      </>
+                      )}
+                  </TabsContent>
+              </Tabs>
 
-              {aiGenerated && (
-                <div className="space-y-2">
-                  <Label htmlFor="ai-reply">Réponse générée (modifiable)</Label>
-                  <Textarea
-                    id="ai-reply"
-                    value={aiReply}
-                    onChange={(e) => setAiReply(e.target.value)}
-                    rows={8}
-                    className="resize-none"
-                  />
-                </div>
-              )}
-            </div>
+              {/* E-mail original */}
+              <Card className="bg-gray-50 w-full min-w-0">
+                  <CardContent className="pt-4 overflow-hidden">
+                      <div className="mb-2 text-gray-600">Message original :</div>
+                      <div className="text-gray-700 whitespace-pre-wrap break-all">
+                          {email.content}
+                      </div>
+                  </CardContent>
+              </Card>
 
-            <DialogFooter>
-              <Button variant="outline" onClick={onClose}>
-                Annuler
-              </Button>
-              <Button
-                onClick={() => handleSendReply(aiReply)}
-                disabled={!aiGenerated || !aiReply.trim()}
-              >
-                <Send className="w-4 h-4 mr-2" />
-                Envoyer
-              </Button>
-            </DialogFooter>
-          </TabsContent>
-        </Tabs>
-      </DialogContent>
-    </Dialog>
+          </DialogContent>
+      </Dialog>
   );
 }
