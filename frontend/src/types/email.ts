@@ -4,7 +4,7 @@ export interface Email {
   senderEmail: string;
   subject: string;
   preview: string;
-  content: string;
+  content: string;  
   timestamp: string;
   isRead: boolean;
   isImportant: boolean;
@@ -13,6 +13,32 @@ export interface Email {
 export interface DashboardResponse {
     summary: JSON;
     emails: Email[];
+}
+
+export interface DailyEmailSummary {
+    synthesis : string;
+    totalEmails : number;
+}
+
+export interface SummaryResponse {
+    synthesis : string;
+    suggestedReply : string;
+}
+
+export interface SendEmailPayload {
+    to: string;
+    subject: string;
+    html: string;
+    text?: string;
+    cc?: string;
+    bcc?: string;
+    replyToMessageId?: string;
+}
+
+export interface SendEmailAcknowledge {
+    id: string;
+    threadId: string;
+    labelIds: string[];
 }
 
 export interface AISummary {

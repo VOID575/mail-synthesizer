@@ -1,6 +1,12 @@
 import { useEffect, useState, useMemo } from "react";
 import { mockEmails, mockAISummary } from "../utils/mockData";
-import { Email } from "../types/email";
+import {
+    type DailyEmailSummary,
+    type DashboardResponse,
+    Email,
+    type SendEmailAcknowledge,
+    type SendEmailPayload
+} from "../types/email";
 import { AISummaryCard } from "./AISummaryCard";
 import { EmailTable } from "./EmailTable";
 import { EmailFilters } from "./EmailFilters";
@@ -14,9 +20,10 @@ export function EmailDashboard() {
   const [searchQuery, setSearchQuery] = useState("");
   const [senderFilter, setSenderFilter] = useState("all");
   const [selectedEmail, setSelectedEmail] = useState<Email | null>(null);
+  const [suggestedReply, setSuggestedReply] = useState("");
   const [isReplyDialogOpen, setIsReplyDialogOpen] = useState(false);
   const [isDetailDialogOpen, setIsDetailDialogOpen] = useState(false);
-  const [emailSummary, setEmailSummary] = useState<JSON | null>(null);
+  const [emailSummary, setEmailSummary] = useState<DailyEmailSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -75,7 +82,7 @@ export function EmailDashboard() {
     setIsReplyDialogOpen(true);
   };
 
-  const handleMarkAsRead = (emailId: string) => {
+  const handleMarkAsRead = (emailId?: string) => {
     setEmails((prev) =>
       prev.map((email) =>
         email.id === emailId ? { ...email, isRead: true } : email
@@ -83,11 +90,18 @@ export function EmailDashboard() {
     );
   };
 
-  const handleSendReply = (emailId: string, reply: string) => {
-    console.log(`Réponse envoyée pour l'e-mail ${emailId}:`, reply);
-    // Ici, on pourrait envoyer la réponse via une API
-    handleMarkAsRead(emailId);
+  const handleSendReply = async (emailToSend : SendEmailPayload ) => {
+
+    const acknowledge: SendEmailAcknowledge =  await n8nService.triggerSendEmail(emailToSend);
+    handleMarkAsRead(emailToSend.replyToMessageId);
     setIsReplyDialogOpen(false);
+
+      console.log(`Réponse envoyée pour l'e-mail ${emailToSend.replyToMessageId}:`, emailToSend.html);
+      if (acknowledge.labelIds.includes("SENT")) {
+          toast.success('Email envoyé avec succès !');
+      } else {
+          toast.error('Erreur lors de l\'envoi.');
+      }
   };
 
   return (

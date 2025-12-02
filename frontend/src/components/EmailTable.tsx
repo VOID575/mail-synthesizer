@@ -51,7 +51,6 @@ export function EmailTable({ emails, onReply, onMarkAsRead, onEmailClick }: Emai
             </TableHeader>
             <TableBody>
               {emails.map((email) => {
-                  console.log(format(email.timestamp, "HH:mm", { locale: fr }))
                 return (
                   <TableRow
                     key={email.id}
@@ -77,7 +76,7 @@ export function EmailTable({ emails, onReply, onMarkAsRead, onEmailClick }: Emai
                       </div>
                     </TableCell>
                     <TableCell>
-                      <div className={!email.isRead ? "" : ""}>{email.subject}</div>
+                      <div className="max-w-xs truncate">{email.subject}</div>
                     </TableCell>
                     <TableCell>
                       <div className="text-gray-600 max-w-xs truncate">
