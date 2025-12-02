@@ -54,7 +54,7 @@ graph TD
     
     subgraph "Client Application"
         UI -->|Type Validation| Interface[TypeScript Interface]
-        Interface -->|Payload Construction| Service[API Service (Fetch)]
+        Interface -->|Payload Construction| Service["API Service (Fetch)"]
     end
     
     Service -->|POST Request| N8N[n8n Webhook]
