@@ -119,7 +119,7 @@ export function ReplyDialog({ email, isOpen, onClose, onSend }: ReplyDialogProps
                           />
 
                           <Button onClick={() => handleSendReply(aiReply,email)}>
-                              <Reply className="w-4 h-4 mr-2 cursor-pointer" />
+                              <Send className="w-4 h-4 mr-2"/>
                               Envoyer
                           </Button>
                       </>
