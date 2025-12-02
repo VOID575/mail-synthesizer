@@ -14,6 +14,7 @@ import { ReplyDialog } from "./ReplyDialog";
 import { EmailDetailDialog } from "./EmailDetailDialog";
 import { Mail } from "lucide-react";
 import { n8nService }  from "../api/n8nService.ts"
+import { Toaster, toast } from 'sonner';
 
 export function EmailDashboard() {
   const [emails, setEmails] = useState<Email[]>([]);
@@ -29,7 +30,7 @@ export function EmailDashboard() {
   useEffect(() => {
       const fetchSummary = async () => {
           try {
-              const result = await n8nService.triggerDailySummary();
+              const result : DashboardResponse = await n8nService.triggerDailySummary();
               setEmailSummary(result.summary);
               setEmails(result.emails);
               console.log(result);
@@ -116,6 +117,21 @@ export function EmailDashboard() {
           Vendredi 28 novembre 2025 - Gestion de vos e-mails de la journée
         </p>
       </div>
+
+      <Toaster
+          duration={5000}
+
+          toastOptions={{
+              classNames: {
+                  toast: 'bg-white p-6 gap-4 border-2',
+                  title: 'text-lg font-bold',
+                  description: 'text-base text-gray-500',
+                  actionButton: 'py-2 px-4',
+              },
+          }}
+          position="top-right"
+          richColors
+      />
 
       {/* Résumé IA */}
       <AISummaryCard emailSummary={emailSummary} error={error}/>

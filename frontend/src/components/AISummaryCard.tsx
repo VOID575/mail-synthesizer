@@ -1,14 +1,15 @@
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
+import { DailyEmailSummary} from "../types/email.ts";
 import { Badge } from "./ui/badge";
 import { Sparkles, Mail, AlertCircle, TrendingUp } from "lucide-react";
 import ReactMarkdown from 'react-markdown';
 
 interface AISummaryCardProps {
-    emailSummary: JSON | null; // On utilise le bon nom 'summary' pour matcher le parent
+    emailSummary: DailyEmailSummary | null; // On utilise le bon nom 'summary' pour matcher le parent
     error?: string; // (Optionnel si vous voulez passer l'erreur aussi)
 }
 
-export function AISummaryCard({ emailSummary,error }: AISummaryCardProps) {
+export function AISummaryCard({ emailSummary ,error }: AISummaryCardProps) {
 
     if (!emailSummary && !error) {
 
