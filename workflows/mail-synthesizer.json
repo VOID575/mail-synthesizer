@@ -131,9 +131,9 @@
     {
       "parameters": {
         "promptType": "define",
-        "text": "={{ $json.body.email_to_analyze }}",
+        "text": "={{ $json.body }}",
         "options": {
-          "systemMessage": "Tu es un assistant personnel efficace spécialisé dans le tri d'emails. Ton objectif est de faire gagner du temps à l'utilisateur. Tu dois extraire l'essentiel sans perdre d'information critique. Ton ton est professionnel, direct, neutre et concis. Réponds toujours en Français. Ne répond qu'avec la synthèse du mail que tu as reçu. "
+          "systemMessage": "Tu es un assistant personnel efficace spécialisé dans le tri d'emails. Ton objectif est de faire gagner du temps à l'utilisateur. Tu dois extraire l'essentiel sans perdre d'information critique. Ton ton est professionnel, direct, neutre et concis. Réponds toujours en Français. La synthèse du mail est un simple texte, court, sans mise en forme markdown. Ne répond qu'avec la synthèse du mail que tu as reçu. \n\nDe plus, tu vas me renvoyer une proposition de réponse à cette email. La réponse sera bien structuré comme un email et tu ne mentionneras pas d'objet car c'est une réponse.\n\nTu dois impérativement répondre au format JSON brut uniquement. N'écris aucune phrase d'introduction, pas de 'Voici le JSON', juste l'objet.\n\nStructure attendue : { \"synthesis\": \"Le résumé ici...\", \"suggestedReply\": \"Le brouillon de réponse ici...\"}\n\nVoici l'email : {{ $json.text_for_ai }}"
         }
       },
       "id": "d8893276-d100-473a-854d-c65e00ecc277",
@@ -144,29 +144,6 @@
         256,
         528
       ]
-    },
-    {
-      "parameters": {
-        "sendTo": "={{ $json.body.dest }}",
-        "subject": "={{ $json.body.subject }}",
-        "message": "={{ $json.body.message }}",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.gmail",
-      "typeVersion": 2.1,
-      "position": [
-        208,
-        1088
-      ],
-      "id": "9427414a-81f7-4075-9bed-5cfed9577366",
-      "name": "Send a message",
-      "webhookId": "e2456779-3883-4320-b8a3-9ceba7c78f04",
-      "credentials": {
-        "gmailOAuth2": {
-          "id": "5qoYipByfu2e4bhE",
-          "name": "Gmail account"
-        }
-      }
     },
     {
       "parameters": {
@@ -205,7 +182,7 @@
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{\n  {\n    \"summary\": {\n        \"synthesis\": $json.output, \n        \"totalEmails\": $('gather-emails').first().json.count,\n        \"unreadCount\": $('gather-emails').first().json.count,\n        \"importantCount\": 0 \n    },\n    \"emails\": $('gather-emails').first().json.emails_formatted \n  }\n}}",
+        "responseBody": "={{\n  {\n    \"summary\": {\n        \"synthesis\": $json.output, \n        \"totalEmails\": $('gather-emails').first().json.count,\n    },\n    \"emails\": $('gather-emails').first().json.emails_formatted \n  }\n}}",
         "options": {}
       },
       "type": "n8n-nodes-base.respondToWebhook",
@@ -219,7 +196,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const emails = items;\n\nconst formattedEmails = emails.map(email => {\n  const json = email.json;\n  \n  const fromHeader = json.from?.text || json.from || \"Inconnu\";\n  let senderName = fromHeader;\n  let senderAddress = fromHeader;\n\n  if (fromHeader && fromHeader.includes('<')) { // Ajout d'une sécu sur fromHeader aussi\n    const parts = fromHeader.split('<');\n    senderName = parts[0].trim().replace(/\"/g, '');\n    senderAddress = parts[1].replace('>', '').trim();\n  }\n\n  const labels = json.labels || [];\n  const isImportant = labels.includes('IMPORTANT') || labels.includes('STARRED');\n\n  let dateValue = Date.now(); \n  if (json.internalDate) {\n      dateValue = parseInt(json.internalDate);\n  }\n\n  return {\n    id: json.id,\n    sender: senderName,\n    senderEmail: senderAddress,\n    subject: json.subject || \"(Sans objet)\",\n    preview: json.snippet || \"\",\n    content: json.text || json.snippet || \"\",\n    timestamp: new Date(dateValue).toISOString(), // Plus d'erreur ici\n    isRead: !labels.includes('UNREAD'),\n    isImportant: isImportant\n  };\n});\n\nlet textForAI = \"Voici les emails à analyser :\\n\\n\";\nformattedEmails.forEach(e => {\n  textForAI += `EXP: ${e.sender} | SUJET: ${e.subject} | CONTENU: ${e.preview}\\n---\\n`;\n});\n\nreturn [{\n  json: {\n    emails_formatted: formattedEmails, // Votre liste propre\n    text_for_ai: textForAI,            // Le texte pour l'agent\n    count: formattedEmails.length\n  }\n}];"
+        "jsCode": "const emails = items;\n\nconst formattedEmails = emails.map(email => {\n  const json = email.json;\n  \n  const fromHeader = json.from?.text || json.from || \"Inconnu\";\n  let senderName = fromHeader;\n  let senderAddress = fromHeader;\n\n  if (fromHeader && fromHeader.includes('<')) { // Ajout d'une sécu sur fromHeader aussi\n    const parts = fromHeader.split('<');\n    senderName = parts[0].trim().replace(/\"/g, '');\n    senderAddress = parts[1].replace('>', '').trim();\n  }\n\n  const labels = json.labels || [];\n  const isImportant = labels.includes('IMPORTANT') || labels.includes('STARRED');\n\n  let finalDate;\n\n  if (json.internalDate && !isNaN(parseInt(json.internalDate))) {\n      finalDate = new Date(parseInt(json.internalDate));\n  } \n  else if (json.date) {\n      finalDate = new Date(json.date);\n  }\n  else {\n      finalDate = new Date(); \n  }\n\n  return {\n    id: json.id,\n    sender: senderName,\n    senderEmail: senderAddress,\n    subject: json.subject || \"(Sans objet)\",\n    preview: json.snippet || \"\",\n    content: json.text || json.snippet || \"\",\n    timestamp: new Date(finalDate).toISOString(), // Plus d'erreur ici\n    isRead: !labels.includes('UNREAD'),\n    isImportant: isImportant\n  };\n});\n\nlet textForAI = \"Voici les emails à analyser :\\n\\n\";\nformattedEmails.forEach(e => {\n  textForAI += `EXP: ${e.sender} | SUJET: ${e.subject} | CONTENU: ${e.preview}\\n---\\n`;\n});\n\nreturn [{\n  json: {\n    emails_formatted: formattedEmails, // Votre liste propre\n    text_for_ai: textForAI,            // Le texte pour l'agent\n    count: formattedEmails.length\n  }\n}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -233,17 +210,68 @@
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ \"synthesis\": $json.output }}",
+        "responseBody": "={{ $json }}",
         "options": {}
       },
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.4,
       "position": [
-        608,
+        896,
         528
       ],
       "id": "03be44cf-7f7d-49ba-9b1a-1ae81860a03d",
       "name": "Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. On récupère la réponse texte de l'IA\nlet aiText = $json.output;\n\n// 2. On nettoie les balises Markdown si Gemini en a mis\n// (Il enlève ```json au début et ``` à la fin)\naiText = aiText.replace(/```json/g, '').replace(/```/g, '').trim();\n\n// 3. On transforme le texte en véritable Objet JSON\ntry {\n  const parsedJSON = JSON.parse(aiText);\n  \n  return {\n    json: parsedJSON // Maintenant n8n a des champs séparés !\n  };\n} catch (error) {\n  // Si l'IA a planté le format, on renvoie une erreur propre\n  return {\n    json: {\n      error: \"Erreur de parsing JSON\",\n      raw_output: aiText\n    }\n  }\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        640,
+        528
+      ],
+      "id": "23eb36ed-aaa3-472a-b1b0-2575bfe3d3d0",
+      "name": "clean-agent-output"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        448,
+        1088
+      ],
+      "id": "34e9df90-cf21-4a76-b4f2-126575a7736f",
+      "name": "Respond to Webhook2"
+    },
+    {
+      "parameters": {
+        "operation": "reply",
+        "messageId": "={{ $json.body.replyToMessageId }}",
+        "message": "={{ $json.body.html }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        208,
+        1088
+      ],
+      "id": "9427414a-81f7-4075-9bed-5cfed9577366",
+      "name": "Reply to a message",
+      "webhookId": "e2456779-3883-4320-b8a3-9ceba7c78f04",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "5qoYipByfu2e4bhE",
+          "name": "Gmail account"
+        }
+      }
     }
   ],
   "pinData": {},
@@ -312,16 +340,11 @@
       "main": [
         [
           {
-            "node": "Respond to Webhook1",
+            "node": "clean-agent-output",
             "type": "main",
             "index": 0
           }
         ]
-      ]
-    },
-    "Send a message": {
-      "main": [
-        []
       ]
     },
     "synthesis-several-emails": {
@@ -339,7 +362,7 @@
       "main": [
         [
           {
-            "node": "Send a message",
+            "node": "Reply to a message",
             "type": "main",
             "index": 0
           }
@@ -356,13 +379,35 @@
           }
         ]
       ]
+    },
+    "clean-agent-output": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply to a message": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": true,
   "settings": {
     "executionOrder": "v1"
   },
-  "versionId": "756e1c2b-0bd9-4e61-93fe-e69d9b3b92b4",
+  "versionId": "e640d048-bf93-4edf-b8da-c04fb3b7c503",
   "meta": {
     "templateId": "self-building-ai-agent",
     "templateCredsSetupCompleted": true,
