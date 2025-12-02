@@ -11,7 +11,7 @@ export interface Email {
 }
 
 export interface DashboardResponse {
-    summary: JSON;
+    summary: DailyEmailSummary;
     emails: Email[];
 }
 
