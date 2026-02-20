@@ -1,0 +1,47 @@
+services:
+  n8n:
+    image: n8nio/n8n:latest
+    restart: always
+    container_name: n8n-mail-synthesizer
+    user: "1000:1000"
+    dns:
+      - 8.8.8.8       # Primary DNS for Google
+      - 1.1.1.1       # Secondary DNS for Cloudflare
+    ports:
+      - "5678:5678"  
+    environment:
+      - GENERIC_TIMEZONE=Europe/Paris
+      - TZ=Europe/Paris
+      - N8N_EDITOR_BASE_URL=http://localhost:5678
+      - WEBHOOK_URL=http://localhost:5678
+      - N8N_USER_FOLDER=/home/node/.n8n
+      - N8N_DEFAULT_CORS_ORIGIN=*
+      - N8N_CORS_ORIGIN=*
+      # SET TO TRUE FOR PRODUCTION
+      - N8N_SECURE_COOKIE=false
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./workflows:/home/node/workflows
+      # Mount the init script
+      - ./docker/n8n/init.sh:/home/node/init.sh:ro
+    entrypoint: ["/bin/sh", "/home/node/init.sh"]
+  
+  frontend:
+    build: 
+      context: .
+      dockerfile: ./docker/frontend/Dockerfile
+    restart: always
+    container_name: frontend-mail-synthesizer
+    ports:
+      - "5173:5173"
+    environment:
+      - GENERIC_TIMEZONE=Europe/Paris
+      - TZ=Europe/Paris
+      - CHOKIDAR_USEPOLLING=true
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules  
+      # Execute n8n init script on container start
+
+volumes:
+  n8n_data:
