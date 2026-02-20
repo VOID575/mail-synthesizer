@@ -54,7 +54,25 @@
       outDir: 'build',
     },
     server: {
-      port: 3000,
-      open: true,
+      watch: {
+        usePolling: true, 
+      },
+      host: true, 
+      strictPort: true,
+      port: 5173, 
+      // To restrict access to specific hosts, replace 'true' with an array of allowed hostnames
+      allowedHosts: ['void', 'localhost'],
+      proxy: {
+        '/webhook': {
+          target: 'http://n8n:5678', // Note: ici on utilise le nom interne Docker "n8n", pas localhost
+          changeOrigin: true,
+          secure: false,
+        },
+        '/webhook-test': {
+          target: 'http://n8n:5678',
+          changeOrigin: true,
+          secure: false,
+        }
+      }
     },
   });
