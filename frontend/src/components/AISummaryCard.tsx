@@ -5,8 +5,8 @@ import { Sparkles, Mail, AlertCircle, TrendingUp } from "lucide-react";
 import ReactMarkdown from 'react-markdown';
 
 interface AISummaryCardProps {
-    emailSummary: DailyEmailSummary | null; // On utilise le bon nom 'summary' pour matcher le parent
-    error?: string; // (Optionnel si vous voulez passer l'erreur aussi)
+    emailSummary: DailyEmailSummary | null; 
+    error?: string;
 }
 
 export function AISummaryCard({ emailSummary ,error }: AISummaryCardProps) {

@@ -6,7 +6,8 @@ import type {
     SummaryResponse
 } from "../types/email.ts";
 
-const BASE_URL: string = import.meta.env.VITE_N8N_API_URL || "http://localhost:5678/webhook";
+// const BASE_URL: string = import.meta.env.VITE_N8N_API_URL || "http://localhost:5678/webhook";
+const BASE_URL: string = "/webhook";
 
 const callWebhook = async <T>(endpoint: string, data?: object): Promise<T> => {
     try {

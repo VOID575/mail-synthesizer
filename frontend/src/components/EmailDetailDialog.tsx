@@ -49,11 +49,9 @@ export function EmailDetailDialog({
 
   return (
       <Dialog open={isOpen} onOpenChange={onClose}>
-          {/* AJOUT: w-full et max-w-full */}
           <DialogContent className="sm:max-w-5xl max-h-[90vh] overflow-y-auto">
 
               <DialogHeader className="w-full">
-                  {/* AJOUT: break-words pour le titre */}
                   <DialogTitle className="text-2xl break-words pr-4">{email.subject}</DialogTitle>
               </DialogHeader>
 
@@ -62,17 +60,13 @@ export function EmailDetailDialog({
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
 
                       {/* BLOC EXPÉDITEUR */}
-                      {/* AJOUT: min-w-0 sur le flex parent */}
                       <div className="flex items-center gap-3 min-w-0">
-                          {/* AJOUT: shrink-0 sur l'icone */}
                           <div className="bg-blue-100 p-2 rounded-lg shrink-0">
                               <User className="w-5 h-5 text-blue-600" />
                           </div>
-                          {/* AJOUT: min-w-0 sur le conteneur texte */}
                           <div className="min-w-0">
                               <div className="text-gray-600">Expéditeur</div>
                               <div className="truncate font-medium">{email.sender}</div> {/* truncate est joli pour le nom */}
-                              {/* AJOUT: break-all indispensable pour les emails longs */}
                               <div className="text-gray-500 break-all">{email.senderEmail}</div>
                           </div>
                       </div>
@@ -100,7 +94,6 @@ export function EmailDetailDialog({
                           </div>
                           <div className="min-w-0">
                               <div className="text-gray-600">Catégorie</div>
-                              {/* Ajoutez ici la variable catégorie si vous l'avez */}
                           </div>
                       </div>
 
@@ -111,7 +104,6 @@ export function EmailDetailDialog({
                           </div>
                           <div className="min-w-0">
                               <div className="text-gray-600">Statut</div>
-                              {/* Ajoutez ici la variable statut */}
                           </div>
                       </div>
                   </div>
@@ -134,12 +126,10 @@ export function EmailDetailDialog({
                                   <span>Génération de la synthèse en cours...</span>
                               </div>
                           ) : error? (
-                              // AJOUT: break-words
                               <p className="text-purple-800 break-words whitespace-pre-line">
                                   {error}
                               </p>
                           ) : (
-                              // AJOUT: break-words
                               <p className="text-purple-800 break-words whitespace-pre-line">
                                   {data?.synthesis}
                               </p>
@@ -167,8 +157,6 @@ export function EmailDetailDialog({
                   <Card className="w-full">
                       <CardContent className="pt-4">
                           <div className="mb-3 text-gray-700 font-medium">Contenu du message :</div>
-                          {/* AJOUT: break-words sur le conteneur du Markdown */}
-                          {/* Note: Si vous avez des URLs très longues dans le markdown, préférez break-all */}
                           <div className="text-gray-900 whitespace-pre-wrap leading-relaxed break-words">
                               <div
                                   className="
@@ -180,7 +168,6 @@ export function EmailDetailDialog({
                                     prose-img:rounded-md
                                     dark:prose-invert
                                   "
-                                  // C'est la commande React pour injecter du HTML
                                   dangerouslySetInnerHTML={{ __html: cleanHtml }}
                               />
                           </div>
